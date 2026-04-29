@@ -1,0 +1,15 @@
+{
+  "name": "persona-spec-tools",
+  "version": "1.0.0",
+  "description": "Validation and migration tools for Persona Spec",
+  "main": "validate.js",
+  "scripts": {
+    "validate": "node validate.js",
+    "install-deps": "npm install"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "js-yaml": "^4.1.1"
+  }
+}

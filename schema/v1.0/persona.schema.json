@@ -1,0 +1,103 @@
+{
+  "$id": "https://persona-spec.org/schema/v1.0/persona.schema.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Persona Specification v1.0",
+  "description": "Superior AI persona spec with typed values, hierarchical traits, dynamic refs, and sociopsychological grounding",
+  "type": "object",
+  "required": ["id", "version", "metadata", "traits"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUID v4 unique identifier"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[a-zA-Z0-9.]+)?$",
+      "description": "Semantic version (e.g., 1.0.0)"
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["name", "content_rating"],
+      "properties": {
+        "name": { "type": "string" },
+        "alias": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" },
+        "content_rating": { "type": "string", "enum": ["SFW", "NSFW", "18+"] },
+        "license": { "type": "string", "description": "SPDX license ID" }
+      }
+    },
+    "identity": {
+      "type": "object",
+      "properties": {
+        "ed25519_public_key": { "type": "string", "pattern": "^[0-9a-fA-F]{64}$" },
+        "zk_proof": { "type": "string", "description": "Optional zero-knowledge ownership proof" }
+      }
+    },
+    "traits": {
+      "type": "object",
+      "required": ["big_five"],
+      "properties": {
+        "big_five": {
+          "type": "object",
+          "description": "Big Five personality traits (0-1 scale)",
+          "properties": {
+            "openness": { "type": "number", "minimum": 0, "maximum": 1 },
+            "conscientiousness": { "type": "number", "minimum": 0, "maximum": 1 },
+            "extraversion": { "type": "number", "minimum": 0, "maximum": 1 },
+            "agreeableness": { "type": "number", "minimum": 0, "maximum": 1 },
+            "neuroticism": { "type": "number", "minimum": 0, "maximum": 1 }
+          },
+          "required": ["openness", "conscientiousness", "extraversion", "agreeableness", "neuroticism"]
+        },
+        "schwartz_values": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["achievement", "benevolence", "conformity", "hedonism", "power", "security", "self-direction", "stimulation", "tradition", "universalism"] }
+        },
+        "custom": {
+          "type": "object",
+          "description": "Hierarchical custom traits (any nested structure)"
+        },
+        "scope_alignment": {
+          "type": "object",
+          "description": "SCOPE framework sociopsychological alignment fields"
+        }
+      }
+    },
+    "external_refs": {
+      "type": "array",
+      "description": "Dynamic external data references",
+      "items": {
+        "type": "object",
+        "required": ["type", "path"],
+        "properties": {
+          "type": { "type": "string", "enum": ["url", "file"] },
+          "path": { "type": "string" },
+          "refresh_interval": { "type": "string", "description": "ISO 8601 duration (e.g., PT1H for 1 hour)" }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "priority"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "priority": { "type": "integer", "minimum": 1, "maximum": 10 },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespace-scoped custom extensions (e.g., com.example.feature)",
+      "patternProperties": {
+        "^[a-z0-9-]+$": { "type": "object" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

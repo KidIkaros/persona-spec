@@ -1,0 +1,82 @@
+{
+  "$id": "https://persona-spec.org/schema/v1.0/memory/memory.schema.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Persona Memory Specification v1.0",
+  "description": "Portable memory format with episodic, semantic, and procedural memory types",
+  "type": "object",
+  "required": ["persona_id", "version", "memories"],
+  "properties": {
+    "persona_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUID of the associated persona"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[a-zA-Z0-9.]+)?$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "memories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "content", "timestamp"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "type": {
+            "type": "string",
+            "enum": ["episodic", "semantic", "procedural", "multimodal"]
+          },
+          "content": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "source": {
+            "type": "string",
+            "enum": ["user", "persona", "system", "external"]
+          },
+          "importance": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Memory importance score for retention"
+          },
+          "encrypted": {
+            "type": "boolean",
+            "default": false
+          },
+          "media_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "For multimodal memories (images, audio)"
+          },
+          "tags": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "encryption": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean", "default": false },
+        "algorithm": { "type": "string", "enum": ["aes-256-gcm", "chacha20-poly1305"] },
+        "key_id": { "type": "string", "description": "Reference to encryption key" }
+      }
+    },
+    "retention_policy": {
+      "type": "object",
+      "properties": {
+        "max_memories": { "type": "integer", "minimum": 1 },
+        "auto_purge_days": { "type": "integer", "minimum": 0 },
+        "min_importance": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    }
+  }
+}

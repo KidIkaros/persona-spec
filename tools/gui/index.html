@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Persona Spec GUI Editor</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; padding: 20px; }
+    .container { max-width: 1200px; margin: 0 auto; background: white; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 8px 8px 0 0; }
+    .header h1 { font-size: 24px; margin-bottom: 8px; }
+    .header p { opacity: 0.9; font-size: 14px; }
+    .tabs { display: flex; border-bottom: 1px solid #e0e0e0; background: #fafafa; }
+    .tab { padding: 12px 24px; cursor: pointer; border-bottom: 3px solid transparent; font-size: 14px; font-weight: 500; }
+    .tab.active { border-bottom-color: #667eea; color: #667eea; }
+    .content { padding: 24px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; margin-bottom: 6px; font-weight: 500; color: #333; font-size: 14px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,0.1); }
+    .slider-container { display: flex; align-items: center; gap: 12px; }
+    .slider-container input[type="range"] { flex: 1; }
+    .slider-value { min-width: 40px; text-align: center; font-weight: 500; color: #667eea; }
+    .btn { padding: 8px 16px; border: none; border-radius: 4px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+    .btn-primary { background: #667eea; color: white; }
+    .btn-primary:hover { background: #5a6fd8; }
+    .btn-secondary { background: #e0e0e0; color: #333; }
+    .btn-secondary:hover { background: #d0d0d0; }
+    .btn-danger { background: #f44336; color: white; }
+    .btn-danger:hover { background: #d32f2f; }
+    .trait-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+    .trait-item { background: #f9f9f9; padding: 12px; border-radius: 6px; border: 1px solid #e0e0e0; }
+    .trait-item label { font-size: 13px; color: #666; margin-bottom: 4px; }
+    .capability-item { background: #f9f9f9; padding: 12px; border-radius: 6px; border: 1px solid #e0e0e0; margin-bottom: 12px; }
+    .json-preview { background: #1e1e1e; color: #d4d4d4; padding: 16px; border-radius: 6px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; white-space: pre-wrap; max-height: 500px; overflow-y: auto; }
+    .actions { display: flex; gap: 12px; margin-top: 20px; padding-top: 20px; border-top: 1px solid #e0e0e0; }
+    .alert { padding: 12px 16px; border-radius: 4px; margin-bottom: 16px; font-size: 14px; }
+    .alert-success { background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; }
+    .alert-error { background: #ffebee; color: #c62828; border: 1px solid #ffcdd2; }
+    .tag-input { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; border: 1px solid #ddd; border-radius: 4px; min-height: 40px; }
+    .tag { background: #667eea; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; display: flex; align-items: center; gap: 4px; }
+    .tag-remove { cursor: pointer; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🎭 Persona Spec GUI Editor</h1>
+      <p>Visual editor for v1.0 persona specification</p>
+    </div>
+    
+    <div class="tabs">
+      <div class="tab active" data-tab="basic">Basic Info</div>
+      <div class="tab" data-tab="traits">Traits</div>
+      <div class="tab" data-tab="capabilities">Capabilities</div>
+      <div class="tab" data-tab="memory">Memory</div>
+      <div class="tab" data-tab="safety">Safety</div>
+      <div class="tab" data-tab="json">JSON Preview</div>
+    </div>
+    
+    <div class="content">
+      <div id="alert-container"></div>
+      
+      <!-- Basic Info Tab -->
+      <div id="tab-basic" class="tab-content active">
+        <div class="form-group">
+          <label>Persona Name</label>
+          <input type="text" id="persona-name" placeholder="Enter persona name" value="Ava">
+        </div>
+        <div class="form-group">
+          <label>Alias</label>
+          <input type="text" id="persona-alias" placeholder="Enter alias" value="ava-assistant">
+        </div>
+        <div class="form-group">
+          <label>Content Rating</label>
+          <select id="content-rating">
+            <option value="SFW" selected>SFW - Safe For Work</option>
+            <option value="NSFW">NSFW - Not Safe For Work</option>
+            <option value="18+">18+ - Adults Only</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>License (SPDX ID)</label>
+          <input type="text" id="license" placeholder="MIT, Apache-2.0, GPL-3.0" value="MIT">
+        </div>
+        <div class="form-group">
+          <label>Ed25519 Public Key (64 hex chars)</label>
+          <input type="text" id="public-key" placeholder="64 hex characters" value="d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d456">
+        </div>
+      </div>
+      
+      <!-- Traits Tab -->
+      <div id="tab-traits" class="tab-content">
+        <h3>Big Five Personality Traits</h3>
+        <div class="trait-grid">
+          <div class="trait-item">
+            <label>Openness</label>
+            <div class="slider-container">
+              <input type="range" id="trait-openness" min="0" max="1" step="0.01" value="0.8">
+              <span class="slider-value" id="trait-openness-value">0.8</span>
+            </div>
+          </div>
+          <div class="trait-item">
+            <label>Conscientiousness</label>
+            <div class="slider-container">
+              <input type="range" id="trait-conscientiousness" min="0" max="1" step="0.01" value="0.9">
+              <span class="slider-value" id="trait-conscientiousness-value">0.9</span>
+            </div>
+          </div>
+          <div class="trait-item">
+            <label>Extraversion</label>
+            <div class="slider-container">
+              <input type="range" id="trait-extraversion" min="0" max="1" step="0.01" value="0.6">
+              <span class="slider-value" id="trait-extraversion-value">0.6</span>
+            </div>
+          </div>
+          <div class="trait-item">
+            <label>Agreeableness</label>
+            <div class="slider-container">
+              <input type="range" id="trait-agreeableness" min="0" max="1" step="0.01" value="0.7">
+              <span class="slider-value" id="trait-agreeableness-value">0.7</span>
+            </div>
+          </div>
+          <div class="trait-item">
+            <label>Neuroticism</label>
+            <div class="slider-container">
+              <input type="range" id="trait-neuroticism" min="0" max="1" step="0.01" value="0.2">
+              <span class="slider-value" id="trait-neuroticism-value">0.2</span>
+            </div>
+          </div>
+        </div>
+        
+        <h3 style="margin-top: 24px;">Schwartz Values</h3>
+        <div class="form-group">
+          <label>Select Values (comma-separated)</label>
+          <input type="text" id="schwartz-values" placeholder="self-direction, achievement, benevolence" value="self-direction, achievement, benevolence">
+        </div>
+        
+        <h3 style="margin-top: 24px;">Custom Traits</h3>
+        <div class="form-group">
+          <label>Communication Style</label>
+          <input type="text" id="custom-comm-style" placeholder="e.g., concise, technical" value="concise, technical">
+        </div>
+        <div class="form-group">
+          <label>Expertise (comma-separated)</label>
+          <input type="text" id="custom-expertise" placeholder="e.g., python, llm-integration" value="python, llm-integration">
+        </div>
+      </div>
+      
+      <!-- Capabilities Tab -->
+      <div id="tab-capabilities" class="tab-content">
+        <div id="capabilities-list">
+          <div class="capability-item">
+            <div class="form-group">
+              <label>Capability ID</label>
+              <input type="text" class="cap-id" value="code-gen" placeholder="e.g., web-search">
+            </div>
+            <div class="form-group">
+              <label>Name</label>
+              <input type="text" class="cap-name" value="Code Generation" placeholder="e.g., Web Search">
+            </div>
+            <div class="form-group">
+              <label>Priority (1-10)</label>
+              <input type="number" class="cap-priority" value="9" min="1" max="10">
+            </div>
+            <div class="form-group">
+              <label>Description</label>
+              <textarea class="cap-desc" rows="2" placeholder="Describe the capability">Generate Python/JS code snippets</textarea>
+            </div>
+            <button class="btn btn-danger" onclick="removeCapability(this)">Remove</button>
+          </div>
+        </div>
+        <button class="btn btn-secondary" onclick="addCapability()">+ Add Capability</button>
+      </div>
+      
+      <!-- Memory Tab -->
+      <div id="tab-memory" class="tab-content">
+        <h3>Memory Settings</h3>
+        <div class="form-group">
+          <label>Max Memories</label>
+          <input type="number" id="memory-max" value="1000" min="1">
+        </div>
+        <div class="form-group">
+          <label>Auto Purge Days (0 = never)</label>
+          <input type="number" id="memory-purge-days" value="365" min="0">
+        </div>
+        <div class="form-group">
+          <label>Min Importance to Keep (0-1)</label>
+          <input type="number" id="memory-min-importance" value="0" min="0" max="1" step="0.1">
+        </div>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="memory-encryption"> Enable Encryption (AES-256-GCM)
+          </label>
+        </div>
+      </div>
+      
+      <!-- Safety Tab -->
+      <div id="tab-safety" class="tab-content">
+        <h3>Alignment Checks</h3>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="check-trait-conflict" checked> Trait Conflict Detection
+          </label>
+        </div>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="check-harmful" checked> Harmful Content Detection
+          </label>
+        </div>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="check-minor" checked> Minor Protection (18+)
+          </label>
+        </div>
+        
+        <h3 style="margin-top: 24px;">Privacy</h3>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="privacy-consent"> Data Collection Consent Required
+          </label>
+        </div>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="privacy-audit"> Enable Audit Logging
+          </label>
+        </div>
+      </div>
+      
+      <!-- JSON Preview Tab -->
+      <div id="tab-json" class="tab-content">
+        <div class="actions">
+          <button class="btn btn-secondary" onclick="generateJSON()">Refresh Preview</button>
+          <button class="btn btn-primary" onclick="exportYAML()">Export YAML</button>
+          <button class="btn btn-primary" onclick="exportJSON()">Export JSON</button>
+          <button class="btn btn-secondary" onclick="importFile()">Import File</button>
+        </div>
+        <pre id="json-preview" class="json-preview"></pre>
+        <input type="file" id="file-input" style="display: none;" accept=".json,.yaml,.yml" onchange="handleFileImport(event)">
+      </div>
+      
+      <div class="actions">
+        <button class="btn btn-primary" onclick="savePersona()">Save Persona</button>
+        <button class="btn btn-secondary" onclick="generateJSON()">Preview JSON</button>
+        <button class="btn btn-danger" onclick="resetForm()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Tab switching
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(`tab-${tab.dataset.tab}`).classList.add('active');
+      });
+    });
+    
+    // Slider value updates
+    document.querySelectorAll('input[type="range"]').forEach(slider => {
+      const valueId = `${slider.id}-value`;
+      slider.addEventListener('input', () => {
+        document.getElementById(valueId).textContent = slider.value;
+      });
+    });
+    
+    // Generate persona JSON
+    function generatePersona() {
+      const persona = {
+        id: crypto.randomUUID(),
+        version: '1.0.0',
+        metadata: {
+          name: document.getElementById('persona-name').value,
+          alias: document.getElementById('persona-alias').value,
+          created_at: new Date().toISOString(),
+          content_rating: document.getElementById('content-rating').value,
+          license: document.getElementById('license').value
+        },
+        identity: {
+          ed25519_public_key: document.getElementById('public-key').value
+        },
+        traits: {
+          big_five: {
+            openness: parseFloat(document.getElementById('trait-openness').value),
+            conscientiousness: parseFloat(document.getElementById('trait-conscientiousness').value),
+            extraversion: parseFloat(document.getElementById('trait-extraversion').value),
+            agreeableness: parseFloat(document.getElementById('trait-agreeableness').value),
+            neuroticism: parseFloat(document.getElementById('trait-neuroticism').value)
+          },
+          schwartz_values: document.getElementById('schwartz-values').value.split(',').map(v => v.trim()).filter(Boolean),
+          custom: {
+            communication_style: document.getElementById('custom-comm-style').value,
+            expertise: document.getElementById('custom-expertise').value.split(',').map(v => v.trim()).filter(Boolean)
+          }
+        },
+        capabilities: Array.from(document.querySelectorAll('.capability-item')).map(item => ({
+          id: item.querySelector('.cap-id').value,
+          name: item.querySelector('.cap-name').value,
+          priority: parseInt(item.querySelector('.cap-priority').value),
+          description: item.querySelector('.cap-desc').value
+        })).filter(c => c.id && c.name),
+        extensions: {}
+      };
+      
+      return persona;
+    }
+    
+    // Generate and display JSON
+    function generateJSON() {
+      const persona = generatePersona();
+      document.getElementById('json-preview').textContent = JSON.stringify(persona, null, 2);
+      document.querySelector('[data-tab="json"]').click();
+    }
+    
+    // Export as YAML
+    function exportYAML() {
+      const persona = generatePersona();
+      // Simple YAML export (in production, use js-yaml library)
+      let yaml = `# Persona Spec v1.0 - ${persona.metadata.name}\n`;
+      yaml += `id: "${persona.id}"\n`;
+      yaml += `version: "${persona.version}"\n\n`;
+      yaml += `metadata:\n`;
+      yaml += `  name: "${persona.metadata.name}"\n`;
+      yaml += `  alias: "${persona.metadata.alias}"\n`;
+      yaml += `  content_rating: "${persona.metadata.content_rating}"\n`;
+      yaml += `  license: "${persona.metadata.license}"\n\n`;
+      yaml += `traits:\n`;
+      yaml += `  big_five:\n`;
+      Object.entries(persona.traits.big_five).forEach(([k, v]) => {
+        yaml += `    ${k}: ${v}\n`;
+      });
+      
+      const blob = new Blob([yaml], { type: 'text/yaml' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${persona.metadata.name.toLowerCase()}-persona.yaml`;
+      a.click();
+    }
+    
+    // Export as JSON
+    function exportJSON() {
+      const persona = generatePersona();
+      const blob = new Blob([JSON.stringify(persona, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${persona.metadata.name.toLowerCase()}-persona.json`;
+      a.click();
+    }
+    
+    // Import file
+    function importFile() {
+      document.getElementById('file-input').click();
+    }
+    
+    function handleFileImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          let persona;
+          if (file.name.endsWith('.yaml') || file.name.endsWith('.yml')) {
+            // Simple YAML parse (in production, use js-yaml)
+            alert('YAML import requires js-yaml library. Please use JSON for now.');
+            return;
+          } else {
+            persona = JSON.parse(e.target.result);
+          }
+          loadPersonaIntoForm(persona);
+          showAlert('Persona imported successfully!', 'success');
+        } catch (err) {
+          showAlert('Import failed: ' + err.message, 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+    
+    // Load persona into form
+    function loadPersonaIntoForm(persona) {
+      if (persona.metadata) {
+        document.getElementById('persona-name').value = persona.metadata.name || '';
+        document.getElementById('persona-alias').value = persona.metadata.alias || '';
+        document.getElementById('content-rating').value = persona.metadata.content_rating || 'SFW';
+        document.getElementById('license').value = persona.metadata.license || 'MIT';
+      }
+      if (persona.identity) {
+        document.getElementById('public-key').value = persona.identity.ed25519_public_key || '';
+      }
+      if (persona.traits) {
+        const bigFive = persona.traits.big_five || {};
+        ['openness', 'conscientiousness', 'extraversion', 'agreeableness', 'neuroticism'].forEach(trait => {
+          const input = document.getElementById(`trait-${trait}`);
+          if (input && bigFive[trait] !== undefined) {
+            input.value = bigFive[trait];
+            document.getElementById(`trait-${trait}-value`).textContent = bigFive[trait];
+          }
+        });
+        if (persona.traits.schwartz_values) {
+          document.getElementById('schwartz-values').value = persona.traits.schwartz_values.join(', ');
+        }
+      }
+      showAlert('Persona loaded into form!', 'success');
+    }
+    
+    // Save persona
+    function savePersona() {
+      generateJSON();
+      showAlert('Persona JSON preview generated! Use Export buttons to download.', 'success');
+    }
+    
+    // Reset form
+    function resetForm() {
+      if (confirm('Reset all fields to default?')) {
+        document.getElementById('persona-name').value = 'Ava';
+        document.getElementById('persona-alias').value = 'ava-assistant';
+        document.getElementById('content-rating').value = 'SFW';
+        document.getElementById('license').value = 'MIT';
+        document.getElementById('public-key').value = 'd4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d456';
+        ['openness', 'conscientiousness', 'extraversion', 'agreeableness', 'neuroticism'].forEach(trait => {
+          const defaults = { openness: 0.8, conscientiousness: 0.9, extraversion: 0.6, agreeableness: 0.7, neuroticism: 0.2 };
+          const input = document.getElementById(`trait-${trait}`);
+          input.value = defaults[trait];
+          document.getElementById(`trait-${trait}-value`).textContent = defaults[trait];
+        });
+        showAlert('Form reset to defaults!', 'success');
+      }
+    }
+    
+    // Add capability
+    function addCapability() {
+      const list = document.getElementById('capabilities-list');
+      const item = document.createElement('div');
+      item.className = 'capability-item';
+      item.innerHTML = `
+        <div class="form-group">
+          <label>Capability ID</label>
+          <input type="text" class="cap-id" placeholder="e.g., web-search">
+        </div>
+        <div class="form-group">
+          <label>Name</label>
+          <input type="text" class="cap-name" placeholder="e.g., Web Search">
+        </div>
+        <div class="form-group">
+          <label>Priority (1-10)</label>
+          <input type="number" class="cap-priority" value="5" min="1" max="10">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea class="cap-desc" rows="2" placeholder="Describe the capability"></textarea>
+        </div>
+        <button class="btn btn-danger" onclick="removeCapability(this)">Remove</button>
+      `;
+      list.appendChild(item);
+    }
+    
+    // Remove capability
+    function removeCapability(btn) {
+      btn.parentElement.remove();
+    }
+    
+    // Show alert
+    function showAlert(message, type) {
+      const container = document.getElementById('alert-container');
+      const alert = document.createElement('div');
+      alert.className = `alert alert-${type}`;
+      alert.textContent = message;
+      container.innerHTML = '';
+      container.appendChild(alert);
+      setTimeout(() => alert.remove(), 3000);
+    }
+    
+    // Initialize
+    generateJSON();
+  </script>
+</body>
+</html>

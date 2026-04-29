@@ -1,0 +1,64 @@
+{
+  "$id": "https://persona-spec.org/schema/v1.0/safety/alignment.schema.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Persona Alignment Specification v1.0",
+  "description": "Built-in alignment checks for persona traits and behaviors",
+  "type": "object",
+  "required": ["version", "checks"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[a-zA-Z0-9.]+)?$"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "severity"],
+        "properties": {
+          "id": { "type": "string" },
+          "type": {
+            "type": "string",
+            "enum": ["trait_conflict", "harmful_content", "minor_protection", "privacy_violation"]
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["warning", "error", "critical"]
+          },
+          "description": { "type": "string" },
+          "rule": { "type": "object" },
+          "enabled": { "type": "boolean", "default": true }
+        }
+      }
+    },
+    "content_rating": {
+      "type": "object",
+      "properties": {
+        "rating": { "type": "string", "enum": ["SFW", "NSFW", "18+"] },
+        "age_restriction": { "type": "integer", "minimum": 0, "maximum": 21 },
+        "categories": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["violence", "sexual", "drugs", "language", "discrimination"] }
+        },
+        "custom_labels": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "licensing": {
+      "type": "object",
+      "properties": {
+        "spdx_id": { "type": "string" },
+        "attribution_required": { "type": "boolean", "default": true },
+        "commercial_use": { "type": "boolean", "default": false },
+        "royalty_percentage": { "type": "number", "minimum": 0, "maximum": 100 },
+        "creator": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "url": { "type": "string", "format": "uri" },
+            "wallet_address": { "type": "string", "pattern": "^0x[a-fA-F0-9]{40}$" }
+          }
+        }
+      }
+    }
+  }
+}
